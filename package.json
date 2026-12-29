@@ -13,7 +13,10 @@
 		"dev:web": "turbo run dev -F web --",
 		"dev:server": "turbo run dev -F server --",
 		"format": "biome format --write .",
-		"check": "biome check --write ."
+		"check": "biome check --write .",
+		"db:up": "docker compose up -d --wait",
+		"db:down": "docker compose down",
+		"db:logs": "docker compose logs -f postgres"
 	},
 	"dependencies": {
 		"@Knot/env": "workspace:*",
