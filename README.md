@@ -66,7 +66,7 @@ Planned modules:
 [![Tailwind CSS][Tailwindcss]][Tailwind-url]
 [![Turborepo][Turborepo]][Turborepo-url]
 
-The back end is planned with **NestJS**, **Prisma** and **PostgreSQL**.
+The back end uses **NestJS**, **Prisma** and **PostgreSQL**.
 
 ---
 
@@ -79,8 +79,9 @@ To get a local copy of this project up and running, follow these simple steps.
 Before you begin, make sure you have the following tools installed on your machine:
 
 * **Git**: for cloning the repository.
-* **Node.js**: includes npm, which is necessary for running JavaScript projects.
+* **Node.js** 22.12 or newer: includes npm, which is necessary for running JavaScript projects.
 * **pnpm**: a fast, disk space efficient package manager.
+* **Docker** with Docker Compose: runs the local PostgreSQL database. On WSL, enable the integration for your distro in Docker Desktop.
 
 It's also recommended to use a code editor like [VSCode](https://code.visualstudio.com/) for a better development experience.
 
@@ -88,22 +89,85 @@ It's also recommended to use a code editor like [VSCode](https://code.visualstud
 
 1.  **Clone this repository:**
     ```bash
-    git clone https://github.com/Batsy13/Knot.git
+    git clone https://github.com/Batsy13/knot.git
     ```
 2.  **Navigate to the project folder:**
     ```bash
-    cd Knot
+    cd knot
     ```
 3.  **Install the dependencies:**
     ```bash
     pnpm install
     ```
-4.  **Run the application in development mode:**
+4.  **Create the server environment file:**
+    ```bash
+    cp apps/server/.env.example apps/server/.env
+    ```
+5.  **Start the database:**
+    ```bash
+    pnpm run db:up
+    ```
+6.  **Apply the database migrations:**
+    ```bash
+    pnpm --filter ./apps/server exec prisma migrate dev
+    ```
+7.  **Generate the Prisma Client:**
+    ```bash
+    pnpm --filter ./apps/server exec prisma generate
+    ```
+8.  **Run the application in development mode:**
     ```bash
     pnpm run dev
     ```
 
-Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application.
+Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application. The API runs at `http://localhost:3000`.
+
+### Daily Usage
+
+After the first setup, you only need:
+
+```bash
+pnpm run db:up
+pnpm run dev
+```
+
+After pulling new changes, update your local setup before running:
+
+```bash
+pnpm install
+pnpm --filter ./apps/server exec prisma migrate dev
+pnpm --filter ./apps/server exec prisma generate
+```
+
+When you finish, stop the database with `pnpm run db:down`. Your data is kept in a Docker volume.
+
+### Environment Variables
+
+The server reads these from `apps/server/.env`:
+
+| Variable | Description | Local value |
+|---|---|---|
+| `NODE_ENV` | Environment mode | `development` |
+| `PORT` | API port | `3000` |
+| `CORS_ORIGIN` | Allowed web origin | `http://localhost:3001` |
+| `DATABASE_URL` | PostgreSQL connection string | `postgresql://knot:knot@localhost:5432/knot?schema=public` |
+
+### Database
+
+This project uses **Prisma 7**. Run Prisma commands through `pnpm exec`, so the version installed in the project is used. Installing `prisma` without a version brings Prisma 8, which is not compatible with this setup.
+
+After changing `apps/server/prisma/schema.prisma`, create a migration, regenerate the client and commit the new migration folder:
+
+```bash
+pnpm --filter ./apps/server exec prisma migrate dev --name describe_your_change
+pnpm --filter ./apps/server exec prisma generate
+```
+
+### Troubleshooting
+
+- **Port 5432 already in use**: change the port in `docker-compose.yml` to `"127.0.0.1:5433:5432"` and update `DATABASE_URL`.
+- **`docker` not found on WSL**: enable your distro in Docker Desktop, under Settings, Resources, WSL Integration.
+- **Cannot find the generated Prisma Client**: run the `prisma generate` command above.
 
 ---
 
@@ -144,12 +208,14 @@ If you want to add app-specific blocks instead of shared primitives, run the sha
 ## Project Structure
 
 ```
-Knot/
+knot/
 ├── apps/
-|   └── server/         # Backend application (NestJs + Prisma + PostgreSQL)
+│   ├── server/      # Backend application (NestJS + Prisma + PostgreSQL)
+│   │   ├── prisma/  # Database schema and migrations
 │   └── web/         # Frontend application (React + TanStack Router)
-└── packages/
-    └── ui/          # Shared shadcn/ui components and styles
+├── packages/
+│   └── ui/          # Shared shadcn/ui components and styles
+└── docker-compose.yml
 ```
 
 ---
@@ -162,6 +228,9 @@ Knot/
 - `pnpm run check-types`: Check TypeScript types across all apps
 - `pnpm format`: Run Biome formatting
 - `pnpm run check`: Run Biome formatting and linting
+- `pnpm run db:up`: Start the PostgreSQL container
+- `pnpm run db:down`: Stop the PostgreSQL container
+- `pnpm run db:logs`: Follow the database logs
 
 ---
 
