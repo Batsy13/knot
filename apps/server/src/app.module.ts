@@ -6,7 +6,10 @@ import { validateEnv } from "./config/env.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 
 @Module({
-	imports: [ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }), PrismaModule],
+	imports: [
+		ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
+		PrismaModule,
+	],
 	controllers: [AppController],
 	providers: [AppService],
 })
