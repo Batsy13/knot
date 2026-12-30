@@ -1,0 +1,82 @@
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      severity-threshold:
+        description: 'Fail severity'
+        required: true
+        default: 'critical'
+      image-tag:
+        description: 'Docker image tag'
+        required: false
+        default: 'aspgoat-sca'
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  sca:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t "${{ inputs.image-tag || 'aspgoat-sca' }}:latest" .	
+
+      - name: Run Trivy vulnerability scan (SBOM)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: '${{ inputs.image-tag }}:latest'
+          format: 'cyclonedx'
+          output: 'reports/trivy-sbom.json'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1'
+          ignore-unfixed: true
+
+      - name: Upload SCA artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-sca-${{ github.run_id }}
+          path: reports/
+
+  sast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python for Semgrep CLI
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Semgrep CLI
+        run: pip install --no-cache-dir semgrep
+
+      - name: Run Semgrep SAST (TS, React, Node)
+        run: |
+          mkdir -p reports/sast
+          semgrep scan \
+            --config p/typescript \
+            --config p/react \
+            --config p/nodejs \
+            --sarif \
+            --output reports/sast/semgrep.sarif \
+            --error
+
+      - name: Upload SAST SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: reports/sast/semgrep.sarif
+
+      - name: Upload SAST artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-sast-${{ github.run_id }}
+          path: reports/sast/
