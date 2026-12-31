@@ -8,6 +8,11 @@ async function bootstrap() {
 
 	setupApp(app);
 
+	app.enableCors({
+		origin: process.env.CORS_ORIGIN ?? "http://localhost:3001",
+		credentials: true,
+	});
+
 	if (process.env.NODE_ENV !== "production") {
 		setupSwagger(app);
 	}
@@ -16,4 +21,5 @@ async function bootstrap() {
 
 	await app.listen(process.env.PORT ?? 3000);
 }
+
 await bootstrap();

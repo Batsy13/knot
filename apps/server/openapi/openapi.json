@@ -1,0 +1,153 @@
+{
+	"openapi": "3.0.0",
+	"paths": {
+		"/api/v1": {
+			"get": {
+				"operationId": "AppController_getHello",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": ""
+					}
+				},
+				"tags": ["App"]
+			}
+		},
+		"/api/v1/coffees": {
+			"get": {
+				"operationId": "CoffeesController_findAll",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/CoffeeDto"
+									}
+								}
+							}
+						}
+					}
+				},
+				"summary": "Lista os cafés",
+				"tags": ["coffees"]
+			},
+			"post": {
+				"operationId": "CoffeesController_create",
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateCoffeeDto"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CoffeeDto"
+								}
+							}
+						}
+					}
+				},
+				"summary": "Cadastra um café",
+				"tags": ["coffees"]
+			}
+		},
+		"/api/v1/coffees/{id}": {
+			"get": {
+				"operationId": "CoffeesController_findOne",
+				"parameters": [
+					{
+						"name": "id",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"type": "number"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CoffeeDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Café não encontrado"
+					}
+				},
+				"summary": "Busca um café pelo id",
+				"tags": ["coffees"]
+			}
+		}
+	},
+	"info": {
+		"title": "Knot API",
+		"description": "Budget control API",
+		"version": "1.0",
+		"contact": {}
+	},
+	"tags": [],
+	"servers": [],
+	"components": {
+		"securitySchemes": {
+			"bearer": {
+				"scheme": "bearer",
+				"bearerFormat": "JWT",
+				"type": "http"
+			}
+		},
+		"schemas": {
+			"CoffeeDto": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string",
+						"example": "Espresso"
+					},
+					"price": {
+						"type": "number",
+						"example": 7.5,
+						"minimum": 0
+					},
+					"id": {
+						"type": "number",
+						"example": 1
+					}
+				},
+				"required": ["name", "price", "id"]
+			},
+			"CreateCoffeeDto": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string",
+						"example": "Espresso"
+					},
+					"price": {
+						"type": "number",
+						"example": 7.5,
+						"minimum": 0
+					}
+				},
+				"required": ["name", "price"]
+			}
+		}
+	}
+}

@@ -16,7 +16,9 @@
 		"check": "biome check --write .",
 		"db:up": "docker compose up -d --wait",
 		"db:down": "docker compose down",
-		"db:logs": "docker compose logs -f postgres"
+		"db:logs": "docker compose logs -f postgres",
+		"openapi": "pnpm filter ./apps/server nest build && node dist/generate-openapi.js",
+		"generate": "pnpm --filter ./apps/server openapi && pnpm --filter ./packages/api generate"
 	},
 	"dependencies": {
 		"@Knot/env": "workspace:*",
@@ -30,5 +32,5 @@
 		"turbo": "^2.10.12",
 		"typescript": "catalog:"
 	},
-	"packageManager": "pnpm@11.13.0"
+	"packageManager": "pnpm@12.31.0"
 }

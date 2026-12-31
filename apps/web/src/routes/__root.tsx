@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/complexity/noBannedTypes: auto generated file */
 import { Toaster } from "@Knot/ui/components/sonner";
 import {
 	createRootRouteWithContext,

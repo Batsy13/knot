@@ -14,6 +14,7 @@
 		"@Knot/env": "workspace:*",
 		"@Knot/ui": "workspace:*",
 		"@tailwindcss/vite": "^4.3.3",
+		"@tanstack/react-query": "^5.109.0",
 		"@tanstack/react-router": "^1.170.18",
 		"dotenv": "catalog:",
 		"lucide-react": "catalog:",
@@ -25,6 +26,7 @@
 	},
 	"devDependencies": {
 		"@Knot/config": "workspace:*",
+		"@Knot/api": "workspace:*",
 		"@tanstack/react-router-devtools": "^1.167.0",
 		"@tanstack/router-plugin": "^1.168.23",
 		"@types/node": "catalog:",

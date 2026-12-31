@@ -1,7 +1,7 @@
 import type { INestApplication } from "@nestjs/common";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 
-export function setupSwagger(app: INestApplication) {
+export function createOpenApiDocument(app: INestApplication) {
 	const config = new DocumentBuilder()
 		.setTitle("Knot API")
 		.setDescription("Budget control API")
@@ -9,12 +9,11 @@ export function setupSwagger(app: INestApplication) {
 		.addBearerAuth()
 		.build();
 
-	SwaggerModule.setup(
-		"api/docs",
-		app,
-		() => SwaggerModule.createDocument(app, config),
-		{
-			jsonDocumentUrl: "api/docs-json",
-		},
-	);
+	return SwaggerModule.createDocument(app, config);
+}
+
+export function setupSwagger(app: INestApplication) {
+	SwaggerModule.setup("api/docs", app, () => createOpenApiDocument(app), {
+		jsonDocumentUrl: "api/docs-json",
+	});
 }
