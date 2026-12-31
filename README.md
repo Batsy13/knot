@@ -51,6 +51,10 @@ Planned modules:
 
 - **TypeScript**: for type safety and improved developer experience
 - **TanStack Router**: file-based routing with full type safety
+- **TanStack Query**: data fetching and caching
+- **Generated API client**: Orval creates typed React Query hooks from the OpenAPI document
+- **Swagger**: interactive API documentation
+- **Dark theme**: color tokens based on the project's Figma color guide
 - **Tailwind CSS**: utility-first CSS for rapid UI development
 - **Shared UI package**: shadcn/ui primitives live in `packages/ui`
 - **Biome**: linting and formatting
@@ -103,6 +107,10 @@ It's also recommended to use a code editor like [VSCode](https://code.visualstud
     ```bash
     cp apps/server/.env.example apps/server/.env
     ```
+    Then create the web one:
+    ```bash
+    cp apps/web/.env.example apps/web/.env
+    ```
 5.  **Start the database:**
     ```bash
     pnpm run db:up
@@ -120,7 +128,7 @@ It's also recommended to use a code editor like [VSCode](https://code.visualstud
     pnpm run dev
     ```
 
-Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application. The API runs at `http://localhost:3000`.
+Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application. The API runs at `http://localhost:3000/api/v1`, and its documentation is at [http://localhost:3000/api/docs](http://localhost:3000/api/docs) (not available in production).
 
 ### Daily Usage
 
@@ -152,6 +160,30 @@ The server reads these from `apps/server/.env`:
 | `CORS_ORIGIN` | Allowed web origin | `http://localhost:3001` |
 | `DATABASE_URL` | PostgreSQL connection string | `postgresql://knot:knot@localhost:5432/knot?schema=public` |
 
+The web app reads this from `apps/web/.env`:
+
+| Variable | Description | Local value |
+|---|---|---|
+| `VITE_API_URL` | API base URL | `http://localhost:3000/api/v1` |
+
+Restart `pnpm run dev` after changing any `.env` file.
+
+### API Client
+
+The React Query hooks in `packages/api/src/generated` are created by Orval. Do not edit them by hand. After changing a controller or DTO, run:
+
+```bash
+pnpm run generate
+```
+
+This exports `apps/server/openapi/openapi.json` and regenerates the client. The API does not need to be running, but `apps/server/.env` must exist. Commit the generated files together with your change.
+
+```tsx
+import { useCoffeesControllerFindAllSuspense } from "@Knot/api/generated/api/coffees";
+```
+
+The hook above is only an example. Hook names follow the controller and method names, and Suspense hooks need a `<Suspense>` boundary or a route `pendingComponent`.
+
 ### Database
 
 This project uses **Prisma 7**. Run Prisma commands through `pnpm exec`, so the version installed in the project is used. Installing `prisma` without a version brings Prisma 8, which is not compatible with this setup.
@@ -168,6 +200,8 @@ pnpm --filter ./apps/server exec prisma generate
 - **Port 5432 already in use**: change the port in `docker-compose.yml` to `"127.0.0.1:5433:5432"` and update `DATABASE_URL`.
 - **`docker` not found on WSL**: enable your distro in Docker Desktop, under Settings, Resources, WSL Integration.
 - **Cannot find the generated Prisma Client**: run the `prisma generate` command above.
+- **CORS error in the browser**: check that `VITE_API_URL` uses `http`, not `https`, and that `CORS_ORIGIN` matches the web address exactly.
+- **The API call returns the web page HTML**: `VITE_API_URL` is missing in `apps/web/.env`.
 
 ---
 
@@ -211,9 +245,10 @@ If you want to add app-specific blocks instead of shared primitives, run the sha
 knot/
 ├── apps/
 │   ├── server/      # Backend application (NestJS + Prisma + PostgreSQL)
-│   │   ├── prisma/  # Database schema and migrations
+│   │   └── prisma/  # Database schema and migrations
 │   └── web/         # Frontend application (React + TanStack Router)
 ├── packages/
+│   ├── api/         # Generated API client (Orval + TanStack Query)
 │   └── ui/          # Shared shadcn/ui components and styles
 └── docker-compose.yml
 ```
@@ -226,6 +261,7 @@ knot/
 - `pnpm run build`: Build all applications
 - `pnpm run dev:web`: Start only the web application
 - `pnpm run check-types`: Check TypeScript types across all apps
+- `pnpm run generate`: Export the OpenAPI document and regenerate the API client
 - `pnpm format`: Run Biome formatting
 - `pnpm run check`: Run Biome formatting and linting
 - `pnpm run db:up`: Start the PostgreSQL container
